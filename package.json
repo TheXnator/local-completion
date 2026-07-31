@@ -1,0 +1,152 @@
+{
+    "name": "local-completions",
+    "publisher": "thexnator",
+    "repository": "https://github.com/TheXnator/local-completion",
+    "displayName": "Local Completion",
+    "description": "Inline code completions from a local Ollama model. Private by default, no subscription.",
+    "license": "MIT",
+    "version": "0.0.1",
+    "engines": {
+        "vscode": "^1.125.0"
+    },
+    "categories": [
+        "Programming Languages",
+        "Machine Learning"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "main": "./dist/extension.js",
+    "icon": "resources/icon.png",
+    "contributes": {
+        "commands": [
+            {
+                "command": "localCompletion.toggle",
+                "title": "Local Completion: Toggle"
+            },
+            {
+                "command": "localCompletion.trigger",
+                "title": "Local Completion: Trigger Inline Completion"
+            },
+            {
+                "command": "localCompletion.setCloudApiKey",
+                "title": "Local Completion: Set Cloud API Key"
+            }
+        ],
+        "configuration": {
+            "title": "Local Completion",
+            "properties": {
+                "localCompletion.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable inline completions."
+                },
+                "localCompletion.endpoint": {
+                    "type": "string",
+                    "default": "http://localhost:11434",
+                    "description": "Base URL of the Ollama server."
+                },
+                "localCompletion.model": {
+                    "type": "string",
+                    "default": "granite-code:8b",
+                    "description": "Model used for completions. Must report Ollama's 'insert' capability for fill-in-the-middle completion."
+                },
+                "localCompletion.allowCloudModels": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Allow cloud-backed models. Your code leaves this machine when enabled."
+                },
+                "localCompletion.logLevel": {
+                    "type": "string",
+                    "enum": [
+                        "debug",
+                        "info",
+                        "warn",
+                        "error"
+                    ],
+                    "default": "info",
+                    "description": "Minimum severity written to the Local Completion output channel. Debug logs request metadata and timing, never code or API keys."
+                },
+                "localCompletion.multiline": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Allow completions to span multiple lines. Costs roughly 1-2s per completion; single-line stays under 400ms."
+                },
+                "localCompletion.debounceMs": {
+                    "type": "number",
+                    "default": 200,
+                    "minimum": 0,
+                    "description": "Delay after the last keystroke before requesting a completion. Manual invocation skips it."
+                },
+                "localCompletion.timeoutMs": {
+                    "type": "number",
+                    "default": 1500,
+                    "minimum": 100,
+                    "description": "Abort a completion request after this long. Defaults to 4000 instead while 'multiline' is on and this setting is left untouched."
+                },
+                "localCompletion.prefixLines": {
+                    "type": "number",
+                    "default": 100,
+                    "minimum": 0,
+                    "description": "Lines of context before the cursor."
+                },
+                "localCompletion.suffixLines": {
+                    "type": "number",
+                    "default": 50,
+                    "minimum": 0,
+                    "description": "Lines of context after the cursor."
+                },
+                "localCompletion.maxTokens": {
+                    "type": "number",
+                    "default": 64,
+                    "minimum": 1,
+                    "description": "Ceiling on generated tokens. Each one costs roughly 14ms."
+                },
+                "localCompletion.keepAlive": {
+                    "type": "string",
+                    "default": "30m",
+                    "description": "How long Ollama keeps the model resident after a request, e.g. '30m' or '-1' for indefinitely."
+                },
+                "localCompletion.disabledLanguages": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Language identifiers to skip, e.g. 'markdown', 'plaintext'."
+                }
+            }
+        }
+    },
+    "scripts": {
+        "vscode:prepublish": "yarn run package",
+        "compile": "yarn run check-types && yarn run lint && node esbuild.js",
+        "watch": "npm-run-all -p watch:*",
+        "watch:esbuild": "node esbuild.js --watch",
+        "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+        "package": "yarn run check-types && yarn run lint && node esbuild.js --production",
+        "compile-tests": "tsc -p . --outDir out",
+        "watch-tests": "tsc -p . -w --outDir out",
+        "check-types": "tsc --noEmit",
+        "lint": "eslint src",
+        "test": "yarn run compile-tests && yarn run compile && vscode-test",
+        "package:vsix": "vsce package --no-yarn"
+    },
+    "devDependencies": {
+        "@types/mocha": "^10.0.10",
+        "@types/node": "24.x",
+        "@types/vscode": "^1.125.0",
+        "@vscode/test-cli": "^0.0.15",
+        "@vscode/test-electron": "^3.0.0",
+        "@vscode/vsce": "^3.9.2",
+        "esbuild": "^0.28.1",
+        "eslint": "^10.5.0",
+        "npm-run-all": "^4.1.5",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.61.1"
+    },
+    "overrides": {
+        "diff": "^8.0.4",
+        "serialize-javascript": "^7.0.6"
+    }
+}

@@ -1,0 +1,18 @@
+dist/
+out/
+node_modules/
+.vscode-test/
+
+# Extension packages
+*.vsix
+
+# Yarn install state and cache
+.yarn/cache/
+.yarn/install-state.gz
+.pnp.*
+
+# Local editor and operating-system files
+.vscode/*.log
+.DS_Store
+Thumbs.db
+_plans/
